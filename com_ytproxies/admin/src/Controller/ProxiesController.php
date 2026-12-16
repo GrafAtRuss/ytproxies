@@ -41,7 +41,7 @@ class ProxiesController extends AdminController
     {
         $this->checkToken();
         $this->assertCanCheck();
-        $removed = (new Repository())->purge();
+        $removed = (new Repository())->purge(true);
         $this->setMessage(Text::sprintf('COM_YTPROXIES_PURGED', $removed));
         $this->setRedirect(Route::_('index.php?option=com_ytproxies&view=proxies', false));
     }

@@ -3,6 +3,14 @@
 	<changelog>
 		<element>pkg_ytproxies</element>
 		<type>package</type>
+		<version>1.0.5</version>
+		<note>
+			<item>Кнопка «Удалить мёртвые» сразу удаляет все адреса, которые не прошли проверку</item>
+		</note>
+	</changelog>
+	<changelog>
+		<element>pkg_ytproxies</element>
+		<type>package</type>
 		<version>1.0.4</version>
 		<note>
 			<item>SOCKS-проверка: HTTP/1.1, схема socks5h и настоящий код ошибки curl</item>

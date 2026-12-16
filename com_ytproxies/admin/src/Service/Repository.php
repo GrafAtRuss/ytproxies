@@ -104,19 +104,31 @@ final class Repository
         return (int) $db->getAffectedRows();
     }
 
-    public function purge(): int
+    public function purge(bool $immediate = false): int
     {
-        $days = (int) YtproxiesHelper::params()->get('purge_dead_days', 2);
-
-        if ($days <= 0) {
-            return 0;
-        }
-
         $db = $this->db();
         $query = $db->getQuery(true)
-            ->delete($db->quoteName('#__ytproxies_proxies'))
-            ->where($db->quoteName('status') . ' = ' . $db->quote('dead'))
-            ->where($db->quoteName('last_check') . ' < DATE_SUB(NOW(), INTERVAL ' . $days . ' DAY)');
+            ->delete($db->quoteName('#__ytproxies_proxies'));
+
+        if ($immediate) {
+            $query->where(
+                '('
+                . $db->quoteName('status') . ' = ' . $db->quote('dead')
+                . ' OR (' . $db->quoteName('status') . ' <> ' . $db->quote('alive')
+                . ' AND ' . $db->quoteName('fail_streak') . ' > 0)'
+                . ')'
+            );
+        } else {
+            $days = (int) YtproxiesHelper::params()->get('purge_dead_days', 2);
+
+            if ($days <= 0) {
+                return 0;
+            }
+
+            $query->where($db->quoteName('status') . ' = ' . $db->quote('dead'))
+                ->where($db->quoteName('last_check') . ' < DATE_SUB(NOW(), INTERVAL ' . $days . ' DAY)');
+        }
+
         $db->setQuery($query)->execute();
 
         return (int) $db->getAffectedRows();
