@@ -14,7 +14,7 @@ final class Checker
 
     /**
      * @param  list<object>  $rows
-     * @return array{checked:int,alive:int,dead:int}
+     * @return array{checked:int,alive:int,dead:int,error:string}
      */
     public function checkRows(array $rows): array
     {
@@ -34,7 +34,7 @@ final class Checker
             $ua = 'Mozilla/5.0';
         }
 
-        $summary = ['checked' => 0, 'alive' => 0, 'dead' => 0];
+        $summary = ['checked' => 0, 'alive' => 0, 'dead' => 0, 'error' => ''];
 
         foreach (array_chunk($rows, $concurrency) as $chunk) {
             $results = $this->probeAll($chunk, $urls, $timeout, $connect, $maxLatency, $ua);
@@ -45,6 +45,10 @@ final class Checker
                 $this->repository->applyCheck($row, $result);
                 $summary['checked']++;
                 $summary[$result['ok'] ? 'alive' : 'dead']++;
+
+                if (!$result['ok'] && $summary['error'] === '') {
+                    $summary['error'] = $result['error'];
+                }
             }
         }
 
@@ -78,7 +82,16 @@ final class Checker
             $urls[] = 'https://www.youtube.com/generate_204';
         }
 
-        return \array_slice($urls, 0, 4);
+        foreach ([
+            'https://www.youtube.com/generate_204',
+            'https://i.ytimg.com/generate_204',
+        ] as $fallback) {
+            if (!\in_array($fallback, $urls, true)) {
+                $urls[] = $fallback;
+            }
+        }
+
+        return \array_slice($urls, 0, 3);
     }
 
     private function publicHost(string $host): bool
@@ -110,44 +123,103 @@ final class Checker
         }
 
         $final = [];
-        $latency = [];
+        $errors = [];
 
-        foreach ($urls as $index => $url) {
+        foreach ($urls as $url) {
             if ($pending === []) {
                 break;
             }
 
-            $probes = $this->curlMulti(array_values($pending), $url, $timeout, $connect, $ua);
-            $last = $index === \count($urls) - 1;
+            $this->applyUrl($pending, $final, $errors, $url, false, $timeout, $connect, $maxLatency, $ua);
+
+            $retry = [];
 
             foreach ($pending as $id => $row) {
-                $probe = $probes[$id] ?? null;
+                if ($this->shouldRetrySocks($row, $errors[$id] ?? '')) {
+                    $retry[$id] = $row;
+                }
+            }
 
-                if ($probe === null || !$this->passed($probe, $url, $maxLatency)) {
+            if ($retry !== []) {
+                $this->applyUrl($retry, $final, $errors, $url, true, $timeout, $connect, $maxLatency, $ua);
+
+                foreach (array_keys($retry) as $id) {
+                    if (isset($final[$id])) {
+                        unset($pending[$id]);
+                    }
+                }
+            }
+
+            foreach ($pending as $id => $row) {
+                if (!$this->worthAnotherUrl($errors[$id] ?? '')) {
                     $final[$id] = [
                         'ok' => false,
                         'latency' => 0,
-                        'code' => (int) ($probe['code'] ?? 0),
-                        'error' => $this->errorText($probe, $url, $maxLatency),
+                        'code' => 0,
+                        'error' => $errors[$id] ?? 'no response',
                     ];
                     unset($pending[$id]);
-                    continue;
-                }
-
-                $latency[$id] = max($latency[$id] ?? 0, (int) $probe['time']);
-
-                if ($last) {
-                    $final[$id] = [
-                        'ok' => true,
-                        'latency' => $latency[$id],
-                        'code' => (int) $probe['code'],
-                        'error' => '',
-                    ];
                 }
             }
         }
 
+        foreach ($pending as $id => $row) {
+            $final[$id] = [
+                'ok' => false,
+                'latency' => 0,
+                'code' => 0,
+                'error' => $errors[$id] ?? 'no response',
+            ];
+        }
+
         return $final;
+    }
+
+    /**
+     * @param  array<int, object>  $pending
+     * @param  array<int, array{ok:bool,latency:int,code:int,error:string}>  $final
+     * @param  array<int, string>  $errors
+     */
+    private function applyUrl(array &$pending, array &$final, array &$errors, string $url, bool $alternate, int $timeout, int $connect, int $maxLatency, string $ua): void
+    {
+        if ($pending === []) {
+            return;
+        }
+
+        $probes = $this->curlMulti(array_values($pending), $url, $timeout, $connect, $ua, $alternate);
+
+        foreach (array_keys($pending) as $id) {
+            $probe = $probes[$id] ?? null;
+
+            if ($probe !== null && $this->passed($probe, $url, $maxLatency)) {
+                $final[$id] = [
+                    'ok' => true,
+                    'latency' => (int) $probe['time'],
+                    'code' => (int) $probe['code'],
+                    'error' => '',
+                ];
+                unset($pending[$id]);
+                continue;
+            }
+
+            if ($probe !== null || !isset($errors[$id])) {
+                $errors[$id] = $this->errorText($probe, $url, $maxLatency);
+            }
+        }
+    }
+
+    private function shouldRetrySocks(object $row, string $error): bool
+    {
+        if (!\in_array((string) $row->protocol, ['socks4', 'socks5'], true)) {
+            return false;
+        }
+
+        return (bool) preg_match('/SOCKS|resolve host|Unsupported protocol|Empty reply/i', $error);
+    }
+
+    private function worthAnotherUrl(string $error): bool
+    {
+        return str_starts_with($error, 'HTTP ') || str_starts_with($error, 'slow ');
     }
 
     /**
@@ -206,12 +278,18 @@ final class Checker
      * @param  list<object>  $rows
      * @return array<int, array{errno:int,error:string,code:int,time:int,headers:string,body:string}>
      */
-    private function curlMulti(array $rows, string $url, int $timeout, int $connect, string $ua): array
+    private function curlMulti(array $rows, string $url, int $timeout, int $connect, string $ua, bool $alternate = false): array
     {
         $mh = curl_multi_init();
         $handles = [];
 
         foreach ($rows as $row) {
+            $proxy = $this->proxyOptions($row, $alternate);
+
+            if ($proxy === null) {
+                continue;
+            }
+
             $ch = curl_init($url);
 
             if ($ch === false) {
@@ -227,8 +305,8 @@ final class Checker
                 CURLOPT_SSL_VERIFYPEER => false,
                 CURLOPT_SSL_VERIFYHOST => 0,
                 CURLOPT_USERAGENT => $ua,
-                CURLOPT_HTTPHEADER => ['Accept: */*'],
-                CURLOPT_HTTPPROXYTUNNEL => true,
+                CURLOPT_HTTPHEADER => ['Accept: */*', 'Connection: close'],
+                CURLOPT_NOSIGNAL => true,
             ];
 
             if (\defined('CURLOPT_PROTOCOLS_STR')) {
@@ -237,17 +315,26 @@ final class Checker
                 $opts[CURLOPT_PROTOCOLS] = CURLPROTO_HTTP | CURLPROTO_HTTPS;
             }
 
-            if (\defined('CURLOPT_MAXFILESIZE')) {
-                $opts[CURLOPT_MAXFILESIZE] = 262144;
+            if (\defined('CURLOPT_PROXY_PROTOCOLS_STR')) {
+                $opts[CURLOPT_PROXY_PROTOCOLS_STR] = 'http,https,socks4,socks4a,socks5,socks5h';
             }
 
-            foreach ($this->proxyOptions($row) as $key => $value) {
-                $opts[$key] = $value;
+            $opts += $proxy;
+
+            if (curl_setopt_array($ch, $opts) === false) {
+                foreach ($opts as $key => $value) {
+                    @curl_setopt($ch, $key, $value);
+                }
             }
 
-            curl_setopt_array($ch, $opts);
             curl_multi_add_handle($mh, $ch);
             $handles[(int) $row->id] = $ch;
+        }
+
+        if ($handles === []) {
+            curl_multi_close($mh);
+
+            return [];
         }
 
         $running = 0;
@@ -256,7 +343,9 @@ final class Checker
             $status = curl_multi_exec($mh, $running);
 
             if ($running) {
-                curl_multi_select($mh, 1.0);
+                if (curl_multi_select($mh, 1.0) === -1) {
+                    usleep(100000);
+                }
             }
         } while ($running && $status === CURLM_OK);
 
@@ -287,24 +376,57 @@ final class Checker
     }
 
     /**
-     * @return array<int, mixed>
+     * @return array<int, mixed>|null
      */
-    private function proxyOptions(object $row): array
+    private function proxyOptions(object $row, bool $alternate = false): ?array
     {
         $protocol = (string) $row->protocol;
         $endpoint = $row->host . ':' . (int) $row->port;
-        $httpsMode = (string) YtproxiesHelper::params()->get('https_mode', 'connect');
 
-        $type = match ($protocol) {
-            'socks5' => \defined('CURLPROXY_SOCKS5_HOSTNAME') ? CURLPROXY_SOCKS5_HOSTNAME : CURLPROXY_SOCKS5,
-            'socks4' => \defined('CURLPROXY_SOCKS4A') ? CURLPROXY_SOCKS4A : CURLPROXY_SOCKS4,
-            'https' => ($httpsMode === 'tls' && \defined('CURLPROXY_HTTPS')) ? CURLPROXY_HTTPS : CURLPROXY_HTTP,
-            default => CURLPROXY_HTTP,
-        };
+        if ($protocol === 'socks5') {
+            $primary = \defined('CURLPROXY_SOCKS5_HOSTNAME') ? CURLPROXY_SOCKS5_HOSTNAME : CURLPROXY_SOCKS5;
+            $secondary = CURLPROXY_SOCKS5;
+
+            if ($alternate && $secondary === $primary) {
+                return null;
+            }
+
+            return [
+                CURLOPT_PROXY => $endpoint,
+                CURLOPT_PROXYTYPE => $alternate ? $secondary : $primary,
+                CURLOPT_HTTPPROXYTUNNEL => false,
+            ];
+        }
+
+        if ($protocol === 'socks4') {
+            $primary = \defined('CURLPROXY_SOCKS4A') ? CURLPROXY_SOCKS4A : CURLPROXY_SOCKS4;
+            $secondary = CURLPROXY_SOCKS4;
+
+            if ($alternate && $secondary === $primary) {
+                return null;
+            }
+
+            return [
+                CURLOPT_PROXY => $endpoint,
+                CURLOPT_PROXYTYPE => $alternate ? $secondary : $primary,
+                CURLOPT_HTTPPROXYTUNNEL => false,
+            ];
+        }
+
+        if ($alternate) {
+            return null;
+        }
+
+        $httpsMode = (string) YtproxiesHelper::params()->get('https_mode', 'connect');
+        $type = ($protocol === 'https' && $httpsMode === 'tls' && \defined('CURLPROXY_HTTPS'))
+            ? CURLPROXY_HTTPS
+            : CURLPROXY_HTTP;
 
         return [
             CURLOPT_PROXY => $endpoint,
             CURLOPT_PROXYTYPE => $type,
+            CURLOPT_HTTPPROXYTUNNEL => true,
         ];
     }
 }
+

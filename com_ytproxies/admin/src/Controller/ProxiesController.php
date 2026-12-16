@@ -60,12 +60,27 @@ class ProxiesController extends AdminController
      */
     private function finishCheck(array $rows): void
     {
+        if (\function_exists('ignore_user_abort')) {
+            ignore_user_abort(true);
+        }
+
         if (\function_exists('set_time_limit')) {
             @set_time_limit(180);
         }
 
-        $result = (new Checker())->checkRows($rows);
-        $this->setMessage(Text::sprintf('COM_YTPROXIES_CHECK_DONE', (int) $result['checked'], (int) $result['alive'], (int) $result['dead']));
+        try {
+            $result = (new Checker())->checkRows($rows);
+            $message = Text::sprintf('COM_YTPROXIES_CHECK_DONE', (int) $result['checked'], (int) $result['alive'], (int) $result['dead']);
+
+            if ((int) $result['alive'] === 0 && (string) $result['error'] !== '') {
+                $message .= ' ' . Text::sprintf('COM_YTPROXIES_CHECK_SAMPLE', $result['error']);
+            }
+
+            $this->setMessage($message, (int) $result['checked'] > 0 && (int) $result['alive'] === 0 ? 'warning' : 'message');
+        } catch (\Throwable $e) {
+            $this->setMessage(Text::sprintf('COM_YTPROXIES_RUN_FAIL', $e->getMessage()), 'error');
+        }
+
         $this->setRedirect(Route::_('index.php?option=com_ytproxies&view=proxies', false));
     }
 

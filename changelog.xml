@@ -3,6 +3,14 @@
 	<changelog>
 		<element>pkg_ytproxies</element>
 		<type>package</type>
+		<version>1.0.3</version>
+		<note>
+			<item>Проверка идёт по видимым адресам и ходит на YouTube через SOCKS без лишнего туннеля</item>
+		</note>
+	</changelog>
+	<changelog>
+		<element>pkg_ytproxies</element>
+		<type>package</type>
 		<version>1.0.2</version>
 		<note>
 			<item>В параметрах компонента показана полная ссылка для крона</item>

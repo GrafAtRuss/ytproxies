@@ -148,7 +148,7 @@ final class Repository
                 . ')'
             )
             ->order('CASE ' . $db->quoteName('a.status') . ' WHEN ' . $db->quote('new') . ' THEN 0 WHEN ' . $db->quote('alive') . ' THEN 1 ELSE 2 END ASC')
-            ->order($db->quoteName('a.last_check') . ' ASC');
+            ->order($db->quoteName('a.id') . ' DESC');
 
         $db->setQuery($query, 0, $limit);
 

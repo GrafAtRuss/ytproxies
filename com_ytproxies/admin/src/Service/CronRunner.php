@@ -63,6 +63,7 @@ final class CronRunner
                 $result['checked'] = $checked['checked'];
                 $result['alive'] = $checked['alive'];
                 $result['dead'] = $checked['dead'];
+                $result['sample'] = (string) ($checked['error'] ?? '');
             }
 
             if ($mode === 'run') {

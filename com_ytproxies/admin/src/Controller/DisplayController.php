@@ -60,9 +60,23 @@ class DisplayController extends BaseController
                 (int) ($result['checked'] ?? 0),
                 (int) ($result['alive'] ?? 0),
                 (int) ($result['dead'] ?? 0)
-            ));
+            ) . $this->sample($result));
         }
 
         $this->setRedirect(Route::_('index.php?option=com_ytproxies&view=dashboard', false));
+    }
+
+    /**
+     * @param  array<string, mixed>  $result
+     */
+    private function sample(array $result): string
+    {
+        if ((int) ($result['alive'] ?? 0) !== 0 || (int) ($result['checked'] ?? 0) === 0) {
+            return '';
+        }
+
+        $error = (string) ($result['sample'] ?? '');
+
+        return $error === '' ? '' : ' ' . Text::sprintf('COM_YTPROXIES_CHECK_SAMPLE', $error);
     }
 }
