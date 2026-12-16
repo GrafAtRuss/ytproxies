@@ -28,12 +28,38 @@ final class Collector
         $sources = $db->setQuery($query)->loadObjectList() ?: [];
 
         $parsed = 0;
-        $affected = 0;
+        $candidates = [];
 
         foreach ($sources as $source) {
             $stat = $this->fetchSource($source);
             $parsed += $stat['parsed'];
-            $affected += $stat['affected'];
+
+            foreach ($stat['items'] as $item) {
+                $item['source_id'] = (int) $source->id;
+                $candidates[] = $item;
+            }
+        }
+
+        $candidates = $this->repository->unknown($candidates);
+        shuffle($candidates);
+        $batch = max(1, (int) YtproxiesHelper::params()->get('batch_size', 30));
+
+        if (\count($candidates) > $batch) {
+            $candidates = \array_slice($candidates, 0, $batch);
+        }
+
+        $screened = (new Checker($this->repository))->onlyAlive($candidates);
+        $affected = 0;
+        $added = [];
+
+        foreach ($screened['items'] as $item) {
+            $added[(int) $item['source_id']][] = $item;
+        }
+
+        foreach ($added as $sourceId => $rows) {
+            $saved = $this->repository->upsert($rows, $sourceId);
+            $affected += $saved['affected'];
+            $this->setAdded($sourceId, \count($rows));
         }
 
         $this->repository->cap();
@@ -42,18 +68,21 @@ final class Collector
             'parsed' => $parsed,
             'affected' => $affected,
             'sources' => \count($sources),
+            'checked' => \count($candidates),
+            'alive' => \count($screened['items']),
+            'error' => $screened['error'],
         ];
     }
 
     /**
-     * @return array{parsed:int,affected:int,message:string}
+     * @return array{parsed:int,affected:int,message:string,items:list<array{protocol:string,host:string,port:int,country:string}>}
      */
     public function fetchSource(object $source): array
     {
         $db = $this->repository->db();
         $message = 'OK';
         $parsed = 0;
-        $affected = 0;
+        $items = [];
 
         try {
             $body = $this->download((string) $source->url);
@@ -64,24 +93,33 @@ final class Collector
                 $items = \array_slice($items, 0, $limit);
             }
 
-            $saved = $this->repository->upsert($items, (int) $source->id);
-            $parsed = $saved['parsed'];
-            $affected = $saved['affected'];
+            $parsed = \count($items);
             $message = 'OK, lines ' . $parsed;
         } catch (\Throwable $e) {
             $message = substr(str_replace(["\n", "\r"], ' ', $e->getMessage()), 0, 240);
+            $items = [];
         }
 
         $query = $db->getQuery(true)
             ->update($db->quoteName('#__ytproxies_sources'))
             ->set($db->quoteName('last_fetch') . ' = ' . $db->quote(YtproxiesHelper::now()))
             ->set($db->quoteName('last_status') . ' = ' . $db->quote($message))
-            ->set($db->quoteName('last_added') . ' = ' . (int) $affected)
+            ->set($db->quoteName('last_added') . ' = 0')
             ->set($db->quoteName('last_lines') . ' = ' . (int) $parsed)
             ->where($db->quoteName('id') . ' = ' . (int) $source->id);
         $db->setQuery($query)->execute();
 
-        return ['parsed' => $parsed, 'affected' => $affected, 'message' => $message];
+        return ['parsed' => $parsed, 'affected' => 0, 'message' => $message, 'items' => $items];
+    }
+
+    private function setAdded(int $sourceId, int $added): void
+    {
+        $db = $this->repository->db();
+        $query = $db->getQuery(true)
+            ->update($db->quoteName('#__ytproxies_sources'))
+            ->set($db->quoteName('last_added') . ' = ' . $added)
+            ->where($db->quoteName('id') . ' = ' . $sourceId);
+        $db->setQuery($query)->execute();
     }
 
     private function download(string $url): string

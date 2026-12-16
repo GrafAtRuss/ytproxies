@@ -3,6 +3,15 @@
 	<changelog>
 		<element>pkg_ytproxies</element>
 		<type>package</type>
+		<version>1.0.6</version>
+		<note>
+			<item>Новый адрес пишется только после успешной проверки</item>
+			<item>Уже сохранённые проверяются, мёртвые удаляются</item>
+		</note>
+	</changelog>
+	<changelog>
+		<element>pkg_ytproxies</element>
+		<type>package</type>
 		<version>1.0.5</version>
 		<note>
 			<item>Кнопка «Удалить мёртвые» сразу удаляет все адреса, которые не прошли проверку</item>

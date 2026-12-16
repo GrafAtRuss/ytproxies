@@ -38,21 +38,93 @@ final class Checker
 
         foreach (array_chunk($rows, $concurrency) as $chunk) {
             $results = $this->probeAll($chunk, $urls, $timeout, $connect, $maxLatency, $ua);
+            $deadIds = [];
 
             foreach ($chunk as $row) {
                 $id = (int) $row->id;
                 $result = $results[$id] ?? ['ok' => false, 'latency' => 0, 'code' => 0, 'error' => 'no result'];
-                $this->repository->applyCheck($row, $result);
                 $summary['checked']++;
-                $summary[$result['ok'] ? 'alive' : 'dead']++;
 
-                if (!$result['ok'] && $summary['error'] === '') {
+                if ($result['ok']) {
+                    $this->repository->applyCheck($row, $result);
+                    $summary['alive']++;
+                    continue;
+                }
+
+                $deadIds[] = $id;
+                $summary['dead']++;
+
+                if ($summary['error'] === '') {
                     $summary['error'] = $result['error'];
+                }
+            }
+
+            $this->repository->deleteIds($deadIds);
+        }
+
+        return $summary;
+    }
+
+    /**
+     * Проверяет ещё не сохранённые адреса и возвращает только живые.
+     *
+     * @param  list<array{protocol:string,host:string,port:int,country:string,source_id?:int}>  $items
+     * @return array{items:list<array{protocol:string,host:string,port:int,country:string,source_id?:int}>,error:string}
+     */
+    public function onlyAlive(array $items): array
+    {
+        $items = array_values($items);
+
+        if ($items === []) {
+            return ['items' => [], 'error' => ''];
+        }
+
+        $rows = [];
+
+        foreach ($items as $i => $item) {
+            $rows[] = (object) [
+                'id' => $i,
+                'protocol' => (string) $item['protocol'],
+                'host' => (string) $item['host'],
+                'port' => (int) $item['port'],
+                'fail_streak' => 0,
+            ];
+        }
+
+        $params = YtproxiesHelper::params();
+        $urls = $this->targets((string) $params->get('check_urls', ''));
+        $timeout = max(3, (int) $params->get('check_timeout', 8));
+        $connect = max(2, min($timeout, (int) $params->get('connect_timeout', 5)));
+        $maxLatency = max(300, (int) $params->get('max_latency', 8000));
+        $concurrency = max(1, min(25, (int) $params->get('concurrency', 8)));
+        $ua = trim((string) $params->get('user_agent', ''));
+
+        if ($ua === '') {
+            $ua = 'Mozilla/5.0';
+        }
+
+        $alive = [];
+        $error = '';
+
+        foreach (array_chunk($rows, $concurrency) as $chunk) {
+            $results = $this->probeAll($chunk, $urls, $timeout, $connect, $maxLatency, $ua);
+
+            foreach ($chunk as $row) {
+                $id = (int) $row->id;
+                $result = $results[$id] ?? ['ok' => false, 'error' => 'no result'];
+
+                if (!empty($result['ok']) && isset($items[$id])) {
+                    $alive[] = $items[$id];
+                    continue;
+                }
+
+                if ($error === '') {
+                    $error = (string) ($result['error'] ?? '');
                 }
             }
         }
 
-        return $summary;
+        return ['items' => $alive, 'error' => $error];
     }
 
     /**

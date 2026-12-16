@@ -68,6 +68,79 @@ final class Repository
      * @param  list<array{protocol:string,host:string,port:int,country:string}>  $rows
      * @return list<array{protocol:string,host:string,port:int,country:string}>
      */
+    public function unknown(array $rows): array
+    {
+        if ($rows === []) {
+            return [];
+        }
+
+        $hosts = [];
+
+        foreach ($rows as $row) {
+            $hosts[(string) $row['host']] = true;
+        }
+
+        $db = $this->db();
+        $known = [];
+
+        foreach (array_chunk(array_keys($hosts), 400) as $part) {
+            $quoted = [];
+
+            foreach ($part as $host) {
+                $quoted[] = $db->quote($host);
+            }
+
+            $sql = 'SELECT ' . $db->quoteName('protocol') . ', ' . $db->quoteName('host') . ', ' . $db->quoteName('port')
+                . ' FROM ' . $db->quoteName('#__ytproxies_proxies')
+                . ' WHERE ' . $db->quoteName('host') . ' IN (' . implode(',', $quoted) . ')';
+
+            foreach ($db->setQuery($sql)->loadObjectList() ?: [] as $have) {
+                $known[$have->protocol . '|' . $have->host . '|' . (int) $have->port] = true;
+            }
+        }
+
+        $out = [];
+
+        foreach ($rows as $row) {
+            $key = $row['protocol'] . '|' . $row['host'] . '|' . (int) $row['port'];
+
+            if (!isset($known[$key])) {
+                $out[$key] = $row;
+            }
+        }
+
+        return array_values($out);
+    }
+
+    /**
+     * @param  list<int>  $ids
+     */
+    public function deleteIds(array $ids): int
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+
+        if ($ids === []) {
+            return 0;
+        }
+
+        $db = $this->db();
+        $removed = 0;
+
+        foreach (array_chunk($ids, 400) as $part) {
+            $query = $db->getQuery(true)
+                ->delete($db->quoteName('#__ytproxies_proxies'))
+                ->where($db->quoteName('id') . ' IN (' . implode(',', $part) . ')');
+            $db->setQuery($query)->execute();
+            $removed += (int) $db->getAffectedRows();
+        }
+
+        return $removed;
+    }
+
+    /**
+     * @param  list<array{protocol:string,host:string,port:int,country:string}>  $rows
+     * @return list<array{protocol:string,host:string,port:int,country:string}>
+     */
     private function dedupe(array $rows): array
     {
         $out = [];

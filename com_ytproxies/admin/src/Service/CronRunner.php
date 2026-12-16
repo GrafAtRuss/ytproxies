@@ -40,6 +40,7 @@ final class CronRunner
             'purged' => 0,
             'sources' => 0,
             'error' => '',
+            'sample' => '',
         ];
 
         try {
@@ -49,25 +50,36 @@ final class CronRunner
 
             $repository = new Repository();
 
+            if ($mode === 'run' || $mode === 'check') {
+                $result['purged'] += $repository->purge(true);
+            }
+
             if ($mode === 'run' || $mode === 'collect') {
                 $collected = (new Collector($repository))->harvest();
                 $result['parsed'] = $collected['parsed'];
                 $result['affected'] = $collected['affected'];
                 $result['sources'] = $collected['sources'];
+                $result['checked'] += (int) ($collected['checked'] ?? 0);
+                $result['alive'] += (int) ($collected['alive'] ?? 0);
+                $result['dead'] += max(0, (int) ($collected['checked'] ?? 0) - (int) ($collected['alive'] ?? 0));
+
+                if ($result['sample'] === '' && (int) ($collected['alive'] ?? 0) === 0) {
+                    $result['sample'] = (string) ($collected['error'] ?? '');
+                }
             }
 
             if ($mode === 'run' || $mode === 'check') {
                 $batch = max(1, (int) YtproxiesHelper::params()->get('batch_size', 30));
                 $rows = $repository->nextBatch($batch);
                 $checked = (new Checker($repository))->checkRows($rows);
-                $result['checked'] = $checked['checked'];
-                $result['alive'] = $checked['alive'];
-                $result['dead'] = $checked['dead'];
-                $result['sample'] = (string) ($checked['error'] ?? '');
-            }
+                $result['checked'] += $checked['checked'];
+                $result['alive'] += $checked['alive'];
+                $result['dead'] += $checked['dead'];
+                $result['purged'] += $checked['dead'];
 
-            if ($mode === 'run') {
-                $result['purged'] = $repository->purge();
+                if ($result['sample'] === '') {
+                    $result['sample'] = (string) ($checked['error'] ?? '');
+                }
             }
         } catch (\Throwable $e) {
             $result['ok'] = false;
