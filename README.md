@@ -16,6 +16,6 @@ python3 build_package.py
 
 Установка по URL (вкладка «Установить по URL», не страница репозитория):
 
-https://github.com/GrafAtRuss/ytproxies/releases/download/1.0.0/pkg_ytproxies-1.0.0.zip
+https://raw.githubusercontent.com/GrafAtRuss/ytproxies/main/dist/pkg_ytproxies-1.0.0.zip
 
 Репозиторий публичный: иначе GitHub отвечает 404 и Joomla не скачивает ни архив, ни update.xml.
