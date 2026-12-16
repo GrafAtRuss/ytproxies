@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+	<fieldset name="details" label="COM_YTPROXIES_DETAILS">
+		<field name="id" type="hidden" />
+		<field name="title" type="text" label="JGLOBAL_TITLE" required="true" />
+		<field name="url" type="url" label="COM_YTPROXIES_SOURCE_URL" required="true" />
+		<field name="protocol" type="list" label="COM_YTPROXIES_PROTOCOL" default="http" description="COM_YTPROXIES_SOURCE_PROTOCOL_DESC">
+			<option value="http">HTTP</option>
+			<option value="https">HTTPS</option>
+			<option value="socks4">SOCKS4</option>
+			<option value="socks5">SOCKS5</option>
+		</field>
+		<field name="format" type="list" label="COM_YTPROXIES_FORMAT" default="auto">
+			<option value="auto">COM_YTPROXIES_FORMAT_AUTO</option>
+			<option value="text">COM_YTPROXIES_FORMAT_TEXT</option>
+			<option value="json">JSON</option>
+		</field>
+		<field name="enabled" type="list" label="JSTATUS" default="1">
+			<option value="1">JENABLED</option>
+			<option value="0">JDISABLED</option>
+		</field>
+		<field name="ordering" type="number" label="JFIELD_ORDERING_LABEL" default="0" />
+	</fieldset>
+</form>

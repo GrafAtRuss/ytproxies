@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<changelogs>
+	<changelog>
+		<element>pkg_ytproxies</element>
+		<type>package</type>
+		<version>1.0.0</version>
+		<note>
+			<item>Сбор публичных прокси и проверка доступа к YouTube</item>
+			<item>Крон по GET и выдача живых адресов по API</item>
+		</note>
+	</changelog>
+</changelogs>

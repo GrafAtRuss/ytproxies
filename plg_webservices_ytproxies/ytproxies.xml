@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="webservices" method="upgrade">
+	<name>PLG_WEBSERVICES_YTPROXIES</name>
+	<author>GrafAtRuss</author>
+	<creationDate>December 2026</creationDate>
+	<copyright>(C) 2026 GrafAtRuss</copyright>
+	<license>GNU General Public License version 2 or later</license>
+	<version>1.0.0</version>
+	<description>PLG_WEBSERVICES_YTPROXIES_XML_DESCRIPTION</description>
+	<namespace path="src">GrafAtRuss\Plugin\WebServices\Ytproxies</namespace>
+	<files>
+		<folder plugin="ytproxies">services</folder>
+		<folder>src</folder>
+	</files>
+	<languages>
+		<language tag="en-GB">language/en-GB/en-GB.plg_webservices_ytproxies.ini</language>
+		<language tag="en-GB">language/en-GB/en-GB.plg_webservices_ytproxies.sys.ini</language>
+		<language tag="ru-RU">language/ru-RU/ru-RU.plg_webservices_ytproxies.ini</language>
+		<language tag="ru-RU">language/ru-RU/ru-RU.plg_webservices_ytproxies.sys.ini</language>
+	</languages>
+</extension>

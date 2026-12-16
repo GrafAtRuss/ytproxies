@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="component" method="upgrade">
+	<name>COM_YTPROXIES</name>
+	<author>GrafAtRuss</author>
+	<creationDate>December 2026</creationDate>
+	<copyright>(C) 2026 GrafAtRuss</copyright>
+	<license>GNU General Public License version 2 or later</license>
+	<authorUrl>https://github.com/GrafAtRuss</authorUrl>
+	<version>1.0.0</version>
+	<description>COM_YTPROXIES_XML_DESCRIPTION</description>
+	<namespace path="src">GrafAtRuss\Component\Ytproxies</namespace>
+	<scriptfile>script.php</scriptfile>
+
+	<install>
+		<sql>
+			<file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+		</sql>
+	</install>
+	<uninstall>
+		<sql>
+			<file driver="mysql" charset="utf8">sql/uninstall.mysql.utf8.sql</file>
+		</sql>
+	</uninstall>
+	<update>
+		<schemas>
+			<schemapath type="mysql">sql/updates/mysql</schemapath>
+		</schemas>
+	</update>
+
+	<files folder="site">
+		<folder>src</folder>
+	</files>
+	<languages folder="site">
+		<language tag="en-GB">language/en-GB/en-GB.com_ytproxies.ini</language>
+		<language tag="ru-RU">language/ru-RU/ru-RU.com_ytproxies.ini</language>
+	</languages>
+
+	<api>
+		<files folder="api">
+			<folder>src</folder>
+		</files>
+	</api>
+
+	<media destination="com_ytproxies" folder="media">
+		<folder>css</folder>
+		<folder>js</folder>
+	</media>
+
+	<administration>
+		<menu>COM_YTPROXIES</menu>
+		<submenu>
+			<menu link="option=com_ytproxies&view=proxies">COM_YTPROXIES_PROXIES</menu>
+			<menu link="option=com_ytproxies&view=sources">COM_YTPROXIES_SOURCES</menu>
+		</submenu>
+		<files folder="admin">
+			<filename>access.xml</filename>
+			<filename>config.xml</filename>
+			<folder>services</folder>
+			<folder>sql</folder>
+			<folder>src</folder>
+			<folder>tmpl</folder>
+			<folder>forms</folder>
+		</files>
+		<languages folder="admin">
+			<language tag="en-GB">language/en-GB/en-GB.com_ytproxies.ini</language>
+			<language tag="en-GB">language/en-GB/en-GB.com_ytproxies.sys.ini</language>
+			<language tag="ru-RU">language/ru-RU/ru-RU.com_ytproxies.ini</language>
+			<language tag="ru-RU">language/ru-RU/ru-RU.com_ytproxies.sys.ini</language>
+		</languages>
+	</administration>
+</extension>

@@ -1,0 +1,16 @@
+.ytp-wrap { max-width: 1100px; }
+.ytp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.ytp-card { background: #fff; border: 1px solid #d8dee6; border-radius: 10px; padding: 14px 16px; }
+.ytp-card strong { display: block; font-size: 28px; line-height: 1.1; margin-top: 4px; }
+.ytp-label { color: #5c6770; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.ytp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; }
+.ytp-url { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; }
+.ytp-url code { flex: 1; display: block; padding: 8px 10px; background: #f6f4ef; border-radius: 8px; word-break: break-all; }
+.ytp-url-label { width: 72px; flex: 0 0 72px; font-size: 12px; color: #5c6770; }
+.ytp-note { color: #5c6770; max-width: 70ch; }
+.ytp-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.ytp-alive { background: #e5f6ec; color: #0d7a3a; }
+.ytp-dead { background: #fdecec; color: #b42318; }
+.ytp-new { background: #fff4d6; color: #8a5a00; }
+.ytp-country { margin-left: 6px; color: #5c6770; font-size: 12px; }
+.ytp-error { color: #8a5a5a; font-size: 12px; max-width: 420px; }

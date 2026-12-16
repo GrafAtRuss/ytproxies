@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+	<fields name="filter">
+		<field
+			name="search"
+			type="text"
+			label="COM_YTPROXIES_FILTER_SEARCH"
+			hint="JSEARCH_FILTER"
+		/>
+		<field
+			name="status"
+			type="list"
+			label="COM_YTPROXIES_STATUS"
+			onchange="this.form.submit();"
+		>
+			<option value="">COM_YTPROXIES_FILTER_STATUS</option>
+			<option value="alive">COM_YTPROXIES_STATUS_ALIVE</option>
+			<option value="new">COM_YTPROXIES_STATUS_NEW</option>
+			<option value="dead">COM_YTPROXIES_STATUS_DEAD</option>
+		</field>
+		<field
+			name="protocol"
+			type="list"
+			label="COM_YTPROXIES_PROTOCOL"
+			onchange="this.form.submit();"
+		>
+			<option value="">COM_YTPROXIES_FILTER_PROTOCOL</option>
+			<option value="http">HTTP</option>
+			<option value="https">HTTPS</option>
+			<option value="socks4">SOCKS4</option>
+			<option value="socks5">SOCKS5</option>
+		</field>
+	</fields>
+	<fields name="list">
+		<field
+			name="fullordering"
+			type="list"
+			label="JGLOBAL_SORT_BY"
+			default="a.id DESC"
+			onchange="this.form.submit();"
+		>
+			<option value="a.id DESC">JGRID_HEADING_ID_DESC</option>
+			<option value="a.latency_ms ASC">COM_YTPROXIES_ORDER_LATENCY</option>
+			<option value="a.last_check DESC">COM_YTPROXIES_ORDER_CHECK</option>
+			<option value="a.host ASC">COM_YTPROXIES_ORDER_HOST</option>
+			<option value="a.fail_streak DESC">COM_YTPROXIES_ORDER_FAILS</option>
+		</field>
+		<field
+			name="limit"
+			type="limitbox"
+			label="JGLOBAL_LIST_LIMIT"
+			default="20"
+			onchange="this.form.submit();"
+		/>
+	</fields>
+</form>

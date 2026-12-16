@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+	<name>PKG_YTPROXIES</name>
+	<packagename>ytproxies</packagename>
+	<author>GrafAtRuss</author>
+	<creationDate>December 2026</creationDate>
+	<copyright>(C) 2026 GrafAtRuss</copyright>
+	<license>GNU General Public License version 2 or later</license>
+	<version>1.0.0</version>
+	<packager>GrafAtRuss</packager>
+	<packagerurl>https://github.com/GrafAtRuss</packagerurl>
+	<description>PKG_YTPROXIES_XML_DESCRIPTION</description>
+	<scriptfile>script.php</scriptfile>
+	<updateservers>
+		<server type="extension" priority="1" name="Прокси для YouTube">https://raw.githubusercontent.com/GrafAtRuss/ytproxies/main/update.xml</server>
+	</updateservers>
+	<files>
+		<file type="plugin" id="ytproxies" group="webservices">plg_webservices_ytproxies.zip</file>
+		<file type="component" id="com_ytproxies">com_ytproxies.zip</file>
+	</files>
+	<languages>
+		<language tag="en-GB">language/en-GB/en-GB.pkg_ytproxies.sys.ini</language>
+		<language tag="ru-RU">language/ru-RU/ru-RU.pkg_ytproxies.sys.ini</language>
+	</languages>
+</extension>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+	<fieldset name="cron" label="COM_YTPROXIES_FIELDSET_CRON" description="COM_YTPROXIES_FIELDSET_CRON_DESC">
+		<field name="cron_key" type="text" label="COM_YTPROXIES_CRON_KEY" description="COM_YTPROXIES_CRON_KEY_DESC" size="50" />
+		<field name="batch_size" type="number" label="COM_YTPROXIES_BATCH_SIZE" description="COM_YTPROXIES_BATCH_SIZE_DESC" default="30" min="1" max="200" />
+		<field name="concurrency" type="number" label="COM_YTPROXIES_CONCURRENCY" description="COM_YTPROXIES_CONCURRENCY_DESC" default="8" min="1" max="25" />
+		<field name="max_proxies" type="number" label="COM_YTPROXIES_MAX_PROXIES" description="COM_YTPROXIES_MAX_PROXIES_DESC" default="8000" min="100" max="100000" />
+		<field name="max_per_source" type="number" label="COM_YTPROXIES_MAX_PER_SOURCE" description="COM_YTPROXIES_MAX_PER_SOURCE_DESC" default="2000" min="50" max="20000" />
+		<field name="purge_dead_days" type="number" label="COM_YTPROXIES_PURGE_DAYS" description="COM_YTPROXIES_PURGE_DAYS_DESC" default="2" min="0" max="90" />
+	</fieldset>
+
+	<fieldset name="check" label="COM_YTPROXIES_FIELDSET_CHECK" description="COM_YTPROXIES_FIELDSET_CHECK_DESC">
+		<field name="check_urls" type="textarea" label="COM_YTPROXIES_CHECK_URLS" description="COM_YTPROXIES_CHECK_URLS_DESC" rows="4" cols="60" default="https://www.youtube.com/generate_204" filter="raw" />
+		<field name="check_timeout" type="number" label="COM_YTPROXIES_CHECK_TIMEOUT" description="COM_YTPROXIES_CHECK_TIMEOUT_DESC" default="8" min="3" max="30" />
+		<field name="connect_timeout" type="number" label="COM_YTPROXIES_CONNECT_TIMEOUT" description="COM_YTPROXIES_CONNECT_TIMEOUT_DESC" default="5" min="2" max="20" />
+		<field name="max_latency" type="number" label="COM_YTPROXIES_MAX_LATENCY" description="COM_YTPROXIES_MAX_LATENCY_DESC" default="8000" min="300" max="30000" />
+		<field name="alive_recheck" type="number" label="COM_YTPROXIES_ALIVE_RECHECK" description="COM_YTPROXIES_ALIVE_RECHECK_DESC" default="20" min="1" max="1440" />
+		<field name="retry_minutes" type="number" label="COM_YTPROXIES_RETRY_MINUTES" description="COM_YTPROXIES_RETRY_MINUTES_DESC" default="15" min="1" max="1440" />
+		<field name="max_fail_streak" type="number" label="COM_YTPROXIES_MAX_FAIL" description="COM_YTPROXIES_MAX_FAIL_DESC" default="3" min="1" max="20" />
+		<field name="https_mode" type="list" label="COM_YTPROXIES_HTTPS_MODE" description="COM_YTPROXIES_HTTPS_MODE_DESC" default="connect">
+			<option value="connect">COM_YTPROXIES_HTTPS_MODE_CONNECT</option>
+			<option value="tls">COM_YTPROXIES_HTTPS_MODE_TLS</option>
+		</field>
+		<field name="user_agent" type="text" label="COM_YTPROXIES_USER_AGENT" description="COM_YTPROXIES_USER_AGENT_DESC" size="60" default="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" />
+	</fieldset>
+
+	<fieldset name="api" label="COM_YTPROXIES_FIELDSET_API" description="COM_YTPROXIES_FIELDSET_API_DESC">
+		<field name="api_enabled" type="radio" label="COM_YTPROXIES_API_ENABLED" layout="joomla.form.field.radio.switcher" default="1">
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
+		<field name="api_require_key" type="radio" label="COM_YTPROXIES_API_REQUIRE_KEY" description="COM_YTPROXIES_API_REQUIRE_KEY_DESC" layout="joomla.form.field.radio.switcher" default="1">
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
+		<field name="api_key" type="text" label="COM_YTPROXIES_API_KEY" description="COM_YTPROXIES_API_KEY_DESC" size="50" />
+		<field name="api_max_age" type="number" label="COM_YTPROXIES_API_MAX_AGE" description="COM_YTPROXIES_API_MAX_AGE_DESC" default="180" min="0" max="10080" />
+		<field name="api_default_limit" type="number" label="COM_YTPROXIES_API_LIMIT" description="COM_YTPROXIES_API_LIMIT_DESC" default="100" min="1" max="500" />
+	</fieldset>
+
+	<fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL" description="JCONFIG_PERMISSIONS_DESC">
+		<field name="rules" type="rules" label="JCONFIG_PERMISSIONS_LABEL" filter="rules" component="com_ytproxies" section="component" />
+	</fieldset>
+</config>
