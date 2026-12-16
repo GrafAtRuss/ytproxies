@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <config>
-	<fieldset name="cron" label="COM_YTPROXIES_FIELDSET_CRON" description="COM_YTPROXIES_FIELDSET_CRON_DESC">
+	<fieldset name="cron" label="COM_YTPROXIES_FIELDSET_CRON" description="COM_YTPROXIES_FIELDSET_CRON_DESC" addfieldprefix="GrafAtRuss\Component\Ytproxies\Administrator\Field">
+		<field name="cron_url" type="cronurl" label="COM_YTPROXIES_CRON_URL" description="COM_YTPROXIES_CRON_URL_DESC" filter="unset" />
 		<field name="cron_key" type="text" label="COM_YTPROXIES_CRON_KEY" description="COM_YTPROXIES_CRON_KEY_DESC" size="50" />
 		<field name="batch_size" type="number" label="COM_YTPROXIES_BATCH_SIZE" description="COM_YTPROXIES_BATCH_SIZE_DESC" default="30" min="1" max="200" />
 		<field name="concurrency" type="number" label="COM_YTPROXIES_CONCURRENCY" description="COM_YTPROXIES_CONCURRENCY_DESC" default="8" min="1" max="25" />
