@@ -6,7 +6,7 @@
 	<copyright>(C) 2026 GrafAtRuss</copyright>
 	<license>GNU General Public License version 2 or later</license>
 	<authorUrl>https://github.com/GrafAtRuss</authorUrl>
-	<version>1.0.3</version>
+	<version>1.0.4</version>
 	<description>COM_YTPROXIES_XML_DESCRIPTION</description>
 	<namespace path="src">GrafAtRuss\Component\Ytproxies</namespace>
 	<scriptfile>script.php</scriptfile>

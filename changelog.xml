@@ -3,6 +3,14 @@
 	<changelog>
 		<element>pkg_ytproxies</element>
 		<type>package</type>
+		<version>1.0.4</version>
+		<note>
+			<item>SOCKS-проверка: HTTP/1.1, схема socks5h и настоящий код ошибки curl</item>
+		</note>
+	</changelog>
+	<changelog>
+		<element>pkg_ytproxies</element>
+		<type>package</type>
 		<version>1.0.3</version>
 		<note>
 			<item>Проверка идёт по видимым адресам и ходит на YouTube через SOCKS без лишнего туннеля</item>

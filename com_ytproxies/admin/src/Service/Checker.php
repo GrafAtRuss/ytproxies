@@ -219,7 +219,7 @@ final class Checker
 
     private function worthAnotherUrl(string $error): bool
     {
-        return str_starts_with($error, 'HTTP ') || str_starts_with($error, 'slow ');
+        return (bool) preg_match('/^HTTP [1-9]/', $error) || str_starts_with($error, 'slow ');
     }
 
     /**
@@ -231,8 +231,12 @@ final class Checker
             return 'no response';
         }
 
-        if ($probe['errno'] !== 0) {
-            return $probe['error'] !== '' ? $probe['error'] : ('curl ' . $probe['errno']);
+        if ($probe['errno'] !== 0 || $probe['code'] === 0) {
+            if ($probe['error'] !== '') {
+                return $probe['error'];
+            }
+
+            return $probe['errno'] !== 0 ? ('curl ' . $probe['errno']) : 'empty reply';
         }
 
         if ($probe['time'] > $maxLatency) {
@@ -307,6 +311,7 @@ final class Checker
                 CURLOPT_USERAGENT => $ua,
                 CURLOPT_HTTPHEADER => ['Accept: */*', 'Connection: close'],
                 CURLOPT_NOSIGNAL => true,
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
             ];
 
             if (\defined('CURLOPT_PROTOCOLS_STR')) {
@@ -315,8 +320,8 @@ final class Checker
                 $opts[CURLOPT_PROTOCOLS] = CURLPROTO_HTTP | CURLPROTO_HTTPS;
             }
 
-            if (\defined('CURLOPT_PROXY_PROTOCOLS_STR')) {
-                $opts[CURLOPT_PROXY_PROTOCOLS_STR] = 'http,https,socks4,socks4a,socks5,socks5h';
+            if (\defined('CURLOPT_SUPPRESS_CONNECT_HEADERS')) {
+                $opts[CURLOPT_SUPPRESS_CONNECT_HEADERS] = true;
             }
 
             $opts += $proxy;
@@ -349,11 +354,30 @@ final class Checker
             }
         } while ($running && $status === CURLM_OK);
 
+        $errnoById = [];
+        $handleIds = [];
+
+        foreach ($handles as $id => $ch) {
+            $handleIds[spl_object_id($ch)] = $id;
+        }
+
+        while (($info = curl_multi_info_read($mh)) !== false) {
+            $hid = spl_object_id($info['handle']);
+
+            if (isset($handleIds[$hid])) {
+                $errnoById[$handleIds[$hid]] = (int) $info['result'];
+            }
+        }
+
         $out = [];
 
         foreach ($handles as $id => $ch) {
-            $errno = curl_errno($ch);
+            $errno = $errnoById[$id] ?? curl_errno($ch);
             $error = (string) curl_error($ch);
+
+            if ($errno !== 0 && $error === '' && \function_exists('curl_strerror')) {
+                $error = curl_strerror($errno);
+            }
             $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
             $time = (int) round(((float) curl_getinfo($ch, CURLINFO_TOTAL_TIME)) * 1000);
             $headerSize = (int) curl_getinfo($ch, CURLINFO_HEADER_SIZE);
@@ -384,31 +408,15 @@ final class Checker
         $endpoint = $row->host . ':' . (int) $row->port;
 
         if ($protocol === 'socks5') {
-            $primary = \defined('CURLPROXY_SOCKS5_HOSTNAME') ? CURLPROXY_SOCKS5_HOSTNAME : CURLPROXY_SOCKS5;
-            $secondary = CURLPROXY_SOCKS5;
-
-            if ($alternate && $secondary === $primary) {
-                return null;
-            }
-
             return [
-                CURLOPT_PROXY => $endpoint,
-                CURLOPT_PROXYTYPE => $alternate ? $secondary : $primary,
+                CURLOPT_PROXY => ($alternate ? 'socks5://' : 'socks5h://') . $endpoint,
                 CURLOPT_HTTPPROXYTUNNEL => false,
             ];
         }
 
         if ($protocol === 'socks4') {
-            $primary = \defined('CURLPROXY_SOCKS4A') ? CURLPROXY_SOCKS4A : CURLPROXY_SOCKS4;
-            $secondary = CURLPROXY_SOCKS4;
-
-            if ($alternate && $secondary === $primary) {
-                return null;
-            }
-
             return [
-                CURLOPT_PROXY => $endpoint,
-                CURLOPT_PROXYTYPE => $alternate ? $secondary : $primary,
+                CURLOPT_PROXY => ($alternate ? 'socks4://' : 'socks4a://') . $endpoint,
                 CURLOPT_HTTPPROXYTUNNEL => false,
             ];
         }
@@ -418,13 +426,10 @@ final class Checker
         }
 
         $httpsMode = (string) YtproxiesHelper::params()->get('https_mode', 'connect');
-        $type = ($protocol === 'https' && $httpsMode === 'tls' && \defined('CURLPROXY_HTTPS'))
-            ? CURLPROXY_HTTPS
-            : CURLPROXY_HTTP;
+        $scheme = ($protocol === 'https' && $httpsMode === 'tls') ? 'https://' : 'http://';
 
         return [
-            CURLOPT_PROXY => $endpoint,
-            CURLOPT_PROXYTYPE => $type,
+            CURLOPT_PROXY => $scheme . $endpoint,
             CURLOPT_HTTPPROXYTUNNEL => true,
         ];
     }
