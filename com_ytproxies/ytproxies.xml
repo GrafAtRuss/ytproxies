@@ -50,8 +50,8 @@
 	<administration>
 		<menu>COM_YTPROXIES</menu>
 		<submenu>
-			<menu link="option=com_ytproxies&view=proxies">COM_YTPROXIES_PROXIES</menu>
-			<menu link="option=com_ytproxies&view=sources">COM_YTPROXIES_SOURCES</menu>
+			<menu link="option=com_ytproxies&amp;view=proxies">COM_YTPROXIES_PROXIES</menu>
+			<menu link="option=com_ytproxies&amp;view=sources">COM_YTPROXIES_SOURCES</menu>
 		</submenu>
 		<files folder="admin">
 			<filename>access.xml</filename>
