@@ -65,7 +65,7 @@ class ProxiesController extends AdminController
         }
 
         $result = (new Checker())->checkRows($rows);
-        $this->setMessage(Text::sprintf('COM_YTPROXIES_CHECKED', (int) $result['checked'], (int) $result['alive'], (int) $result['dead']));
+        $this->setMessage(Text::sprintf('COM_YTPROXIES_CHECK_DONE', (int) $result['checked'], (int) $result['alive'], (int) $result['dead']));
         $this->setRedirect(Route::_('index.php?option=com_ytproxies&view=proxies', false));
     }
 

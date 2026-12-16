@@ -21,5 +21,6 @@
 	<languages>
 		<language tag="en-GB">language/en-GB/en-GB.pkg_ytproxies.sys.ini</language>
 		<language tag="ru-RU">language/ru-RU/ru-RU.pkg_ytproxies.sys.ini</language>
+		<language tag="be-BY">language/be-BY/be-BY.pkg_ytproxies.sys.ini</language>
 	</languages>
 </extension>

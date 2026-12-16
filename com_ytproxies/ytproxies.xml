@@ -33,6 +33,7 @@
 	<languages folder="site">
 		<language tag="en-GB">language/en-GB/en-GB.com_ytproxies.ini</language>
 		<language tag="ru-RU">language/ru-RU/ru-RU.com_ytproxies.ini</language>
+		<language tag="be-BY">language/be-BY/be-BY.com_ytproxies.ini</language>
 	</languages>
 
 	<api>
@@ -66,6 +67,8 @@
 			<language tag="en-GB">language/en-GB/en-GB.com_ytproxies.sys.ini</language>
 			<language tag="ru-RU">language/ru-RU/ru-RU.com_ytproxies.ini</language>
 			<language tag="ru-RU">language/ru-RU/ru-RU.com_ytproxies.sys.ini</language>
+			<language tag="be-BY">language/be-BY/be-BY.com_ytproxies.ini</language>
+			<language tag="be-BY">language/be-BY/be-BY.com_ytproxies.sys.ini</language>
 		</languages>
 	</administration>
 </extension>
