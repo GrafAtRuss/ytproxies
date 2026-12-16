@@ -3,6 +3,14 @@
 	<changelog>
 		<element>pkg_ytproxies</element>
 		<type>package</type>
+		<version>1.0.1</version>
+		<note>
+			<item>Исправлена загрузка компонента в Joomla 6.2: реестр HTML</item>
+		</note>
+	</changelog>
+	<changelog>
+		<element>pkg_ytproxies</element>
+		<type>package</type>
 		<version>1.0.0</version>
 		<note>
 			<item>Сбор публичных прокси и проверка доступа к YouTube</item>
